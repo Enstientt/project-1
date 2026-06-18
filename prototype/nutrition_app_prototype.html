@@ -1,0 +1,323 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .phone { width: 360px; min-height: 720px; background: var(--color-background-secondary); border-radius: 36px; border: 0.5px solid var(--color-border-secondary); overflow: hidden; position: relative; margin: 0 auto; }
+  .screen { display: none; flex-direction: column; height: 720px; background: var(--color-background-secondary); overflow: hidden; }
+  .screen.active { display: flex; }
+  .status-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px 4px; font-size: 12px; color: var(--color-text-secondary); }
+  .nav { display: flex; justify-content: space-around; align-items: center; padding: 10px 0 14px; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--color-text-tertiary); cursor: pointer; padding: 0 12px; }
+  .nav-item.active { color: #1D9E75; }
+  .nav-item i { font-size: 22px; }
+  .scroll { flex: 1; overflow-y: auto; padding: 0 16px 16px; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .card { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 14px; margin-bottom: 12px; }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .btn-primary { background: #1D9E75; color: #fff; border: none; border-radius: var(--border-radius-md); padding: 12px; font-size: 15px; font-weight: 500; width: 100%; cursor: pointer; }
+  .btn-outline { background: transparent; color: #1D9E75; border: 1px solid #1D9E75; border-radius: var(--border-radius-md); padding: 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .pill { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .pill-green { background: #E1F5EE; color: #0F6E56; }
+  .pill-amber { background: #FAEEDA; color: #854F0B; }
+  .pill-red { background: #FCEBEB; color: #A32D2D; }
+  .progress-bar { height: 7px; border-radius: 4px; background: var(--color-background-secondary); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; }
+  .macro-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .macro-label { font-size: 13px; color: var(--color-text-secondary); width: 60px; }
+  .macro-val { font-size: 13px; font-weight: 500; color: var(--color-text-primary); width: 60px; text-align: right; }
+  .ring-wrap { display: flex; justify-content: center; align-items: center; margin: 8px 0; }
+  .meal-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .meal-item:last-child { border-bottom: none; }
+  .avatar { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  input[type=text], textarea { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 14px; width: 100%; color: var(--color-text-primary); font-family: var(--font-sans); }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: #1D9E75; }
+  .ai-bubble { background: #E1F5EE; border-radius: 14px 14px 14px 4px; padding: 10px 13px; font-size: 14px; color: #085041; margin-bottom: 10px; line-height: 1.5; }
+  .user-bubble { background: #1D9E75; border-radius: 14px 14px 4px 14px; padding: 10px 13px; font-size: 14px; color: #fff; margin-bottom: 10px; line-height: 1.5; align-self: flex-end; }
+  .chat-area { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; }
+  .chat-area::-webkit-scrollbar { display: none; }
+  .chat-input-row { display: flex; gap: 8px; padding: 10px 16px 14px; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); align-items: center; }
+  .scan-zone { background: var(--color-background-primary); border: 2px dashed #5DCAA5; border-radius: var(--border-radius-lg); padding: 36px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 12px; cursor: pointer; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; }
+  .stat-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .stat-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  .header-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 4px; }
+</style>
+
+<h2 class="sr-only">NutriAI — interactive mobile app prototype with 4 screens: Home, AI Chat, Scanner, and Profile</h2>
+
+<div class="phone" id="app">
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="s-home">
+    <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi" style="font-size:14px"></i> <i class="ti ti-battery" style="font-size:14px"></i></span></div>
+    <div class="header-row">
+      <div>
+        <div style="font-size:13px;color:var(--color-text-secondary)">Good morning 👋</div>
+        <div style="font-size:18px;font-weight:500;color:var(--color-text-primary)">Youssef</div>
+      </div>
+      <div style="width:38px;height:38px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-weight:500;color:#0F6E56;font-size:14px">YO</div>
+    </div>
+    <div class="scroll">
+
+      <!-- Calorie ring card -->
+      <div class="card">
+        <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px">Today's calories</div>
+        <div style="display:flex;align-items:center;gap:20px">
+          <div class="ring-wrap">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#E1F5EE" stroke-width="10"/>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#1D9E75" stroke-width="10" stroke-dasharray="251" stroke-dashoffset="75" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              <text x="50" y="45" text-anchor="middle" font-size="17" font-weight="500" fill="#1D9E75">1340</text>
+              <text x="50" y="61" text-anchor="middle" font-size="11" fill="#888780">/ 2000</text>
+            </svg>
+          </div>
+          <div style="flex:1">
+            <div class="macro-row"><span class="macro-label">Protein</span><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:68%;background:#1D9E75"></div></div><span class="macro-val">82g</span></div>
+            <div class="macro-row"><span class="macro-label">Carbs</span><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:52%;background:#EF9F27"></div></div><span class="macro-val">134g</span></div>
+            <div class="macro-row"><span class="macro-label">Fat</span><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:40%;background:#D85A30"></div></div><span class="macro-val">31g</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Tip -->
+      <div class="card" style="border-left:3px solid #1D9E75;border-radius:0 var(--border-radius-lg) var(--border-radius-lg) 0">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-sparkles" style="font-size:20px;color:#1D9E75;margin-top:2px" aria-hidden="true"></i>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">AI tip of the day</div>
+            <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.5">You're 18g short on protein. Try adding Greek yogurt or a boiled egg to your next meal.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Today's meals</div>
+      <div class="card">
+        <div class="meal-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar" style="background:#FAEEDA">🥣</div>
+            <div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Breakfast</div><div style="font-size:12px;color:var(--color-text-secondary)">Oatmeal + banana</div></div>
+          </div>
+          <span class="pill pill-green">380 kcal</span>
+        </div>
+        <div class="meal-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar" style="background:#E1F5EE">🥗</div>
+            <div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Lunch</div><div style="font-size:12px;color:var(--color-text-secondary)">Grilled chicken salad</div></div>
+          </div>
+          <span class="pill pill-green">520 kcal</span>
+        </div>
+        <div class="meal-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar" style="background:#FAECE7">🍫</div>
+            <div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Snack</div><div style="font-size:12px;color:var(--color-text-secondary)">Dark chocolate bar</div></div>
+          </div>
+          <span class="pill pill-amber">440 kcal</span>
+        </div>
+        <div style="margin-top:10px">
+          <button class="btn-outline" style="width:100%" onclick="goScreen('s-scan')"><i class="ti ti-plus" aria-hidden="true"></i> Log a meal</button>
+        </div>
+      </div>
+
+      <div class="section-title">Weekly trend</div>
+      <div class="card">
+        <svg width="100%" height="80" viewBox="0 0 300 80">
+          <polyline points="20,60 60,45 100,50 140,30 180,40 220,22 260,35" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="20,60 60,45 100,50 140,30 180,40 220,22 260,35" fill="url(#gr)" stroke="none"/>
+          <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1D9E75" stop-opacity="0.15"/><stop offset="100%" stop-color="#1D9E75" stop-opacity="0"/></linearGradient></defs>
+          <text x="20" y="76" font-size="10" fill="#888780" text-anchor="middle">Mon</text>
+          <text x="60" y="76" font-size="10" fill="#888780" text-anchor="middle">Tue</text>
+          <text x="100" y="76" font-size="10" fill="#888780" text-anchor="middle">Wed</text>
+          <text x="140" y="76" font-size="10" fill="#888780" text-anchor="middle">Thu</text>
+          <text x="180" y="76" font-size="10" fill="#888780" text-anchor="middle">Fri</text>
+          <text x="220" y="76" font-size="10" fill="#888780" text-anchor="middle">Sat</text>
+          <text x="260" y="76" font-size="10" fill="#888780" text-anchor="middle">Sun</text>
+        </svg>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-item active" onclick="goScreen('s-home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="nav-item" onclick="goScreen('s-ai')"><i class="ti ti-message-circle"></i><span>AI Coach</span></div>
+      <div class="nav-item" onclick="goScreen('s-scan')"><i class="ti ti-scan"></i><span>Scanner</span></div>
+      <div class="nav-item" onclick="goScreen('s-profile')"><i class="ti ti-user"></i><span>Profile</span></div>
+    </div>
+  </div>
+
+  <!-- AI COACH SCREEN -->
+  <div class="screen" id="s-ai">
+    <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi" style="font-size:14px"></i></span></div>
+    <div class="header-row" style="padding-bottom:8px">
+      <div style="font-size:18px;font-weight:500;color:var(--color-text-primary)">AI Nutrition Coach</div>
+      <span class="pill pill-green" style="font-size:11px">● Online</span>
+    </div>
+    <div class="chat-area" id="chat-area">
+      <div class="ai-bubble">👋 Hi Youssef! I'm your personal nutrition coach. Ask me anything — meal plans, calorie estimates, healthy alternatives, or advice based on your goals.</div>
+      <div class="ai-bubble">Based on your profile, your daily target is <strong>2000 kcal</strong> with a focus on high protein. You're doing well today!</div>
+      <div class="user-bubble">Can you suggest a high-protein dinner?</div>
+      <div class="ai-bubble" id="ai-typing" style="display:none;color:#5DCAA5;font-size:13px">AI is thinking…</div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Ask about nutrition…" style="flex:1" onkeydown="if(event.key==='Enter')sendMsg()"/>
+      <button onclick="sendMsg()" style="background:#1D9E75;border:none;border-radius:var(--border-radius-md);width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;flex-shrink:0"><i class="ti ti-send" style="font-size:18px"></i></button>
+    </div>
+    <div class="nav">
+      <div class="nav-item" onclick="goScreen('s-home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="nav-item active" onclick="goScreen('s-ai')"><i class="ti ti-message-circle"></i><span>AI Coach</span></div>
+      <div class="nav-item" onclick="goScreen('s-scan')"><i class="ti ti-scan"></i><span>Scanner</span></div>
+      <div class="nav-item" onclick="goScreen('s-profile')"><i class="ti ti-user"></i><span>Profile</span></div>
+    </div>
+  </div>
+
+  <!-- SCANNER SCREEN -->
+  <div class="screen" id="s-scan">
+    <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi" style="font-size:14px"></i></span></div>
+    <div class="header-row"><div style="font-size:18px;font-weight:500;color:var(--color-text-primary)">Product Scanner</div></div>
+    <div class="scroll">
+      <div class="scan-zone" id="scan-zone" onclick="simulateScan()">
+        <i class="ti ti-scan" style="font-size:48px;color:#1D9E75" aria-hidden="true"></i>
+        <div style="font-size:15px;font-weight:500;color:var(--color-text-primary)">Scan a barcode</div>
+        <div style="font-size:13px;color:var(--color-text-secondary);text-align:center">Point your camera at any food product to get its nutritional info instantly</div>
+        <button class="btn-primary" style="margin-top:8px;width:auto;padding:10px 28px" onclick="simulateScan()">Simulate scan</button>
+      </div>
+
+      <div id="scan-result" style="display:none">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="width:52px;height:52px;border-radius:10px;background:#FAEEDA;display:flex;align-items:center;justify-content:center;font-size:28px">🥛</div>
+            <div>
+              <div style="font-size:15px;font-weight:500;color:var(--color-text-primary)">Danone Activia Yogurt</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">Plain, 125g serving</div>
+            </div>
+            <span class="pill pill-green" style="margin-left:auto">Good ✓</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+            <div class="stat-card"><div class="stat-label">Calories</div><div class="stat-val" style="color:#1D9E75">80</div><div style="font-size:11px;color:var(--color-text-tertiary)">kcal</div></div>
+            <div class="stat-card"><div class="stat-label">Protein</div><div class="stat-val">4.5g</div></div>
+            <div class="stat-card"><div class="stat-label">Carbs</div><div class="stat-val">8g</div></div>
+            <div class="stat-card"><div class="stat-label">Fat</div><div class="stat-val">2.5g</div></div>
+          </div>
+          <div style="background:#E1F5EE;border-radius:var(--border-radius-md);padding:10px;margin-bottom:12px">
+            <div style="font-size:13px;font-weight:500;color:#0F6E56;margin-bottom:4px"><i class="ti ti-sparkles" aria-hidden="true"></i> AI verdict</div>
+            <div style="font-size:13px;color:#085041;line-height:1.5">Great choice! High in protein and probiotics. Low sugar variant. Fits well in your daily plan — you still have 1920 kcal remaining.</div>
+          </div>
+          <button class="btn-primary" onclick="addMeal()">Add to today's log</button>
+        </div>
+      </div>
+
+      <div class="section-title">Recent scans</div>
+      <div class="card">
+        <div class="meal-item"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#FAEEDA;font-size:16px">🥤</div><div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Innocent Smoothie</div><div style="font-size:12px;color:var(--color-text-secondary)">150 kcal</div></div></div><span class="pill pill-amber">OK</span></div>
+        <div class="meal-item"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#FCEBEB;font-size:16px">🍫</div><div><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Kinder Bueno</div><div style="font-size:12px;color:var(--color-text-secondary)">220 kcal</div></div></div><span class="pill pill-red">Limit</span></div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-item" onclick="goScreen('s-home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="nav-item" onclick="goScreen('s-ai')"><i class="ti ti-message-circle"></i><span>AI Coach</span></div>
+      <div class="nav-item active" onclick="goScreen('s-scan')"><i class="ti ti-scan"></i><span>Scanner</span></div>
+      <div class="nav-item" onclick="goScreen('s-profile')"><i class="ti ti-user"></i><span>Profile</span></div>
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div class="screen" id="s-profile">
+    <div class="status-bar"><span>9:41</span><span><i class="ti ti-wifi" style="font-size:14px"></i></span></div>
+    <div style="padding:14px 16px 8px;display:flex;align-items:center;gap:14px">
+      <div style="width:56px;height:56px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-weight:500;color:#0F6E56;font-size:18px">YO</div>
+      <div><div style="font-size:17px;font-weight:500;color:var(--color-text-primary)">Youssef</div><div style="font-size:13px;color:var(--color-text-secondary)">Weight loss · 2000 kcal/day</div></div>
+    </div>
+    <div class="scroll">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Current weight</div><div class="stat-val">82 kg</div></div>
+        <div class="stat-card"><div class="stat-label">Goal weight</div><div class="stat-val">75 kg</div></div>
+        <div class="stat-card"><div class="stat-label">BMI</div><div class="stat-val">25.4</div></div>
+        <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-val" style="color:#1D9E75">12 🔥</div></div>
+      </div>
+
+      <div class="section-title">My diet plan</div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">Mediterranean · Low carb</div>
+        <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px">Personalized plan generated by AI based on your goals, allergies, and food preferences. Updated weekly.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="pill pill-green">No gluten</span>
+          <span class="pill pill-green">High protein</span>
+          <span class="pill pill-amber">Low sugar</span>
+        </div>
+        <button class="btn-outline" style="width:100%" onclick="goScreen('s-ai')">Ask AI to update plan ↗</button>
+      </div>
+
+      <div class="section-title">Settings</div>
+      <div class="card" style="padding:0">
+        <div class="meal-item" style="padding:12px 14px"><span style="font-size:14px;color:var(--color-text-primary)"><i class="ti ti-bell" style="font-size:16px;vertical-align:-2px;margin-right:8px;color:#1D9E75" aria-hidden="true"></i>Meal reminders</span><i class="ti ti-chevron-right" style="color:var(--color-text-tertiary)"></i></div>
+        <div class="meal-item" style="padding:12px 14px"><span style="font-size:14px;color:var(--color-text-primary)"><i class="ti ti-target" style="font-size:16px;vertical-align:-2px;margin-right:8px;color:#1D9E75" aria-hidden="true"></i>Update my goals</span><i class="ti ti-chevron-right" style="color:var(--color-text-tertiary)"></i></div>
+        <div class="meal-item" style="padding:12px 14px;border-bottom:none"><span style="font-size:14px;color:var(--color-text-primary)"><i class="ti ti-language" style="font-size:16px;vertical-align:-2px;margin-right:8px;color:#1D9E75" aria-hidden="true"></i>Language</span><span style="font-size:13px;color:var(--color-text-tertiary)">English ›</span></div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-item" onclick="goScreen('s-home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="nav-item" onclick="goScreen('s-ai')"><i class="ti ti-message-circle"></i><span>AI Coach</span></div>
+      <div class="nav-item" onclick="goScreen('s-scan')"><i class="ti ti-scan"></i><span>Scanner</span></div>
+      <div class="nav-item active" onclick="goScreen('s-profile')"><i class="ti ti-user"></i><span>Profile</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function simulateScan() {
+  document.getElementById('scan-result').style.display = 'block';
+  document.getElementById('scan-zone').style.display = 'none';
+}
+
+function addMeal() {
+  alert('✅ Added to today\'s log! (+80 kcal)');
+  goScreen('s-home');
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const chatArea = document.getElementById('chat-area');
+  const typing = document.getElementById('ai-typing');
+
+  const userBubble = document.createElement('div');
+  userBubble.className = 'user-bubble';
+  userBubble.textContent = msg;
+  chatArea.insertBefore(userBubble, typing);
+  input.value = '';
+  typing.style.display = 'block';
+  chatArea.scrollTop = chatArea.scrollHeight;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: 'You are a friendly AI nutrition coach inside a mobile app. Keep replies short (2-3 sentences), practical, and friendly. Focus on diet, nutrition, calories, and healthy habits. The user\'s daily goal is 2000 kcal, high protein focus.',
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(b => b.text || '').join('') || 'I couldn\'t process that. Try again!';
+    typing.style.display = 'none';
+    const aiBubble = document.createElement('div');
+    aiBubble.className = 'ai-bubble';
+    aiBubble.textContent = reply;
+    chatArea.insertBefore(aiBubble, typing);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  } catch(e) {
+    typing.style.display = 'none';
+    const err = document.createElement('div');
+    err.className = 'ai-bubble';
+    err.textContent = 'Network error. Check connection and try again.';
+    chatArea.insertBefore(err, typing);
+  }
+}
+</script>

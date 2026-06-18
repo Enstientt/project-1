@@ -1,0 +1,10 @@
+{
+  "name": "diet-coach",
+  "private": true,
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "api:dev": "cd api && npm run dev",
+    "api:setup": "cd api && npm run db:generate && npm run db:push && npm run db:seed",
+    "mobile:start": "cd mobile && npm start"
+  }
+}
